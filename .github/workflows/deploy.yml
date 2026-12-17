@@ -1,5 +1,10 @@
 name: Deploy to GitHub Pages
 
+# CryoVault se retiró como app aparte: ahora es un módulo de LabFlow.
+# Ya no se compila la app; solo se publica la carpeta `retirada/`, que redirige
+# cada enlace antiguo (incluidos los QR de las cajas) a LabFlow.
+# Para volver a publicar la app, recuperar la versión anterior de este archivo.
+
 on:
   push:
     branches:
@@ -14,34 +19,19 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build-and-deploy:
+  publicar-redireccion:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: npm
-
-      - name: Install
-        run: npm ci
-
-      - name: Typecheck
-        run: npm run typecheck
-
-      - name: Build
+      - name: La misma página responde a cualquier ruta
         run: |
-          npm run icons:generate
-          npm run build
-        env:
-          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+          cp retirada/index.html retirada/404.html
+          touch retirada/.nojekyll
 
       - name: Deploy
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./dist
+          publish_dir: ./retirada

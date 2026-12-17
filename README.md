@@ -1,5 +1,9 @@
 # CryoVault
 
+> **Retirado.** CryoVault ya no es una app aparte: es un módulo de [LabFlow](https://tonestrife.github.io/LabFlow/#/cryovault), con los mismos datos (cajas, congeladores y muestras conservan su identificador).
+> La dirección antigua, `https://tonestrife.github.io/Cryovault/`, solo publica la carpeta [`retirada/`](retirada/), que redirige cada enlace —incluidos los QR de las cajas— a su pantalla en LabFlow.
+> El código de abajo se conserva como referencia; no se despliega.
+
 Gestión de muestras biológicas en congeladores. App web desplegada en [GitHub Pages](https://tonestrife.github.io/Cryovault/).
 
 ## Instalar como app (PWA)
