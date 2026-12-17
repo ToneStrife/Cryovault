@@ -2,12 +2,69 @@
 <html lang="es">
   <head>
     <meta charset="utf-8" />
-    <title>CryoVault</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>CryoVault ahora está en LabFlow</title>
     <script>
-      // GitHub Pages SPA fallback — store deep link and return to index
-      sessionStorage.setItem('spa-redirect', location.href);
+      // CryoVault se retiró como app aparte: sus datos viven en LabFlow.
+      // Esta página (también servida como 404.html) lleva cada enlace antiguo,
+      // incluidos los QR de las cajas, a su pantalla equivalente en LabFlow.
+      // Las cajas y los congeladores conservan el mismo identificador.
+      var LABFLOW = 'https://tonestrife.github.io/LabFlow/#/cryovault';
+      var BASE = '/Cryovault';
+      var RUTAS_IGUALES = /^\/(box\/[^/]+|freezers(\/[^/]+(\/box\/[^/]+)?)?|boxes|reports|settings)$/;
+
+      function destino(pathname, search) {
+        var ruta = pathname.indexOf(BASE) === 0 ? pathname.slice(BASE.length) : pathname;
+        ruta = ruta.replace(/\/index\.html$/, '').replace(/\/+$/, '');
+        if (ruta === '/search' || ruta === '/samples') return LABFLOW + '/search' + (search || '');
+        if (RUTAS_IGUALES.test(ruta)) return LABFLOW + ruta;
+        return LABFLOW;
+      }
+
+      function retirarAppInstalada() {
+        // Quien tenía la app antigua abierta o instalada la conserva en caché.
+        var tareas = [];
+        if ('serviceWorker' in navigator) {
+          tareas.push(
+            navigator.serviceWorker.getRegistrations().then(function (regs) {
+              return Promise.all(regs.map(function (r) { return r.unregister(); }));
+            })
+          );
+        }
+        if ('caches' in window) {
+          tareas.push(
+            caches.keys().then(function (claves) {
+              return Promise.all(claves.map(function (c) { return caches.delete(c); }));
+            })
+          );
+        }
+        return Promise.all(tareas).catch(function () {});
+      }
+
+      var url = destino(location.pathname, location.search);
+      var ir = function () { location.replace(url); };
+      // No esperar más de un segundo a la limpieza: lo importante es llegar.
+      var tope = setTimeout(ir, 1000);
+      retirarAppInstalada().then(function () { clearTimeout(tope); ir(); });
+
+      document.addEventListener('DOMContentLoaded', function () {
+        document.getElementById('enlace').href = url;
+      });
     </script>
-    <meta http-equiv="refresh" content="0;URL='/Cryovault/'" />
+    <style>
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f9fafb; color: #111827; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+      main { max-width: 28rem; padding: 2rem; text-align: center; }
+      h1 { font-size: 1.25rem; margin: 0 0 0.5rem; }
+      p { margin: 0 0 1.25rem; color: #4b5563; line-height: 1.5; }
+      a { display: inline-block; padding: 0.625rem 1.25rem; border-radius: 0.5rem; background: #2563eb; color: #fff; text-decoration: none; font-weight: 600; }
+    </style>
   </head>
-  <body></body>
+  <body>
+    <main>
+      <h1>CryoVault ahora está en LabFlow</h1>
+      <p>Esta dirección ya no se usa. Las muestras, cajas y congeladores están en LabFlow; entra con tu cuenta de LabFlow.</p>
+      <a id="enlace" href="https://tonestrife.github.io/LabFlow/#/cryovault">Abrir CryoVault en LabFlow</a>
+    </main>
+  </body>
 </html>
